@@ -5,14 +5,25 @@ import rateLimit from "express-rate-limit";
 import admin from "firebase-admin";
 
 // --- 1. Firebase Admin Init ---
-const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || "{}");
-if (!admin.apps.length) {
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-    projectId: "gen-lang-client-0224551248",
-  });
+//const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || "{}");
+//if (!admin.apps.length) {
+//  admin.initializeApp({
+//    credential: admin.credential.cert(serviceAccount),
+//    projectId: "gen-lang-client-0224551248",
+//  });
+//}
+//const db = admin.firestore();
+const rawSa = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+if (!rawSa) {
+  throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON belum diset di Environment Render");
 }
-const db = admin.firestore();
+const serviceAccount = JSON.parse(rawSa);
+if (serviceAccount.private_key) {
+  serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
+}
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+});
 
 const app = express();
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
